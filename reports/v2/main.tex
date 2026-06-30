@@ -1,0 +1,601 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath} % Required for 'cases'
+\usepackage{float}
+\usepackage[margin=0.9in]{geometry} % Set wider margins
+\usepackage{hyperref}
+\usepackage[backend=biber]{biblatex} % Use biblatex for bibliography management
+\usepackage{subcaption}
+\addbibresource{ref.bib}
+\title{Growth-Flooding Model}
+\author{Theo Arueira, Yan Werneck, Karen Abbott}
+\renewcommand{\thefigure}{\arabic{figure}}
+
+
+
+
+\begin{document}
+
+\section{Introduction}
+
+The Amazon watershed is the largest hydrological basin on Earth, with 6.87 million km² (Carlo-Espinoza et al., 2024). It is responsible for approximately 18\% of global freshwater discharge to the ocean (Latrubesse et al, 2017), and harbors 800,000 km² of floodable areas (Melack and Hess, 2010), where hundreds of macrophyte species thrive (Bomfim et al, 2025) and act as engineer species (Jones et al. 1994). Aquatic macrophytes exhibit diverse life forms, ranging from free-floating to rooted emergents. They may form plant beds, which are responsible for providing shelter and protection to fish species. Plant structural complexity is responsible for partitioning fish habitat use and favoring species with high maneuverability (Nonato et al., 2021). For example, previous studies have shown that emergent macrophyte beds composed of \textit{Paspalum repens} P. J. Bergius (Poaceae) harbor the highest fish diversity in Amazonian floodplain areas (Petry, Bayley, Markle, 2003).
+
+Amazonian hydrological events have been linked to alterations in climatic patterns such as El Niño and La Niña, leading to more frequent extreme droughts and floods in the Amazon floodplain in the last decades (Marengo and Espinoza, 2016). Such climatic alterations have been proposed to push Amazonian upland forests towards a tipping point (Flores et al, 2024), but their effects on aquatic ecosystems are yet to be investigated. Changes in flood pulse patterns may force floodplains towards tipping between alternative ecological states by affecting flood predictability, magnitude, and/or rhythm. This may lead to biodiversity losses by frequently disturbing and resetting floodplain ecosystems, thus keeping them at an early successional stage (Jardine et al, 2015). 
+
+Ecosystem stable states may undergo phase transitions when an ecological driver is pushed beyond a breakpoint, which can be magnitude, noise, or rate-induced (Abbot et al, 2022). For example, previous studies have shown that joint extreme temperature surges and drought in Amazonian floodplain lakes have caused mass mortality of the Amazonian river dolphins (Marmontel et al, 2024). However, the effects of climate extremes on floodplain lakes' habitat structure may be long-lasting if macrophyte beds' persistence is threatened, thus suggesting a risk of tipping. Correa et al (2022) propose that flood predictability, duration, and magnitude are structural properties of state stability in floodplains, such as the Amazonian. Modeled effects of climate change on habitat suitability indicate that native aquatic grasses, including Paspalum species, will lose habitat availability in Amazonian floodplains due to climatic alterations (Mano et al, 2023), which could affect fish community composition and disrupt ecological interactions from fish populations control to hydrochoric seed dispersal (Anderson et al, 2011).
+
+\textit{P. repens} and \textit{Oryza glumipatula} Steud. (Poaceae) share the same habitat in floodplains. \textit{O. glumipatula} is a widespread native rice species whose morphology, anatomy, and physiology have been studied due to its relevance to commercial rice genetic improvement (e.g., Prakash et al, 2023; Sasayama et al, 2018), thus aiding modeling efforts to understand its ecology. This annual species is characteristic of Amazonian floodplain lakes, occupying large littoral areas and growing following the flood cycle. Its ability to effectively respond to flooding allows this species to thrive in almost mono-specific plant beds, acting as a key species for ecosystem functioning. 
+
+On this research, we propose a theoretical mechanism of rate-induced tipping to analyze potential effects of hydrological alterations on Amazonian bed-forming emergent macrophytes using \textit{O. glumipatula} as a model organism. We analyze population availability as a function of modeled extreme flood events, with a special interest in growth and flood rates coupling and its relevance to \textit{O. glumipatula} population stability.  
+
+
+\section{Methods}
+\subsection{Single-Generational Model}
+The complete model integrates both flooding and plant growth dynamics:
+\begin{align}
+\frac{dh}{dt} &= h \cdot g(h_s) \\
+h_s &=h + A_{[x,y]} - D(t)\\
+g(h_s) =
+\begin{cases}
+g_b - k h_s, & \text{if } DT < h_s < \frac{g_b}{k}, \\
+0, & \text{otherwise},
+\end{cases}
+\end{align}
+
+where:
+\begin{itemize}
+    \item \(D(t)\): is the water column depth at the floodplain, given in meters by a flood function;
+    \item \(h\): Represents an individual’s height in meters;
+    \item \(h_s\): Plant's submerged height, i.e. length of the water column above the plant's canopy;
+    \item \(g(h_s)\): Growth response function capturing the plant’s growth effort in response to drowning;
+    \item \(A_{[x,y]}\): Represents the floodplain altitude at location \([x, y]\) in meters, relative to the lowest point in the floodplain (i.e., the transition between the main channel and floodplain);
+    \item \(g_b\): the basal growth coefficient (cm/day);
+    \item \(k\): Decay coefficient capturing how much of the growth happens as a response to drowning, or whether it happens anyway;
+    \item \(DT\): The plant’s drowning threshold, in meters;
+    \\
+\end{itemize}
+
+\section{Analysis}
+The coupled flood--growth system defines a nonlinear, periodically forced dynamical process in which plant growth, hydrological forcing, and topography jointly determine plant population viability. Growth is not governed by unbounded accumulation or classical saturation, but by a bounded feasibility domain in a submerged-height space, dynamically reshaped by flood dynamics and plant development.
+
+\subsubsection{Ecological Viability Domain}
+
+Growth is only possible within the compact submerged-height interval
+\begin{equation}
+D_T < h_s(t) < \frac{g_b}{k},
+\end{equation}
+which defines a strict ecological viability domain. Outside this interval, the growth function collapses to zero and the plant becomes dynamically inactive. These are hard ecological boundaries: outside the domain, recovery is impossible without external forcing (flood retreat or rise), not merely slowed by physiological limitation.
+
+This partitions the state space into three dynamically distinct regions:
+\begin{itemize}
+\item a viable growth region (Eq. 6, 9)
+\item a drowning region $(h_s \le D_T)$ (Eq. 7, 10),
+\item a non-submergence region $(h_s \ge \tfrac{g_b}{k})$ (Eq. 8, 11).
+\end{itemize}
+
+Since
+\[
+h_s(t) = h(t) + A_{[x,y]} - D(t),
+\]
+these regions depend on spatial topography $A_{[x,y]}$, flood dynamics $D(t)$, and growth parameters $(g_b,k,D_T)$, producing a moving \textbf{viability window} across the floodplain. Depending on the initial flood level $D(t_0)$ and the temporal range of $D(t)$, locations in $A_{[x,y]}$ may initially lie inside the window, enter or exit it due to flood dynamics, or remain permanently outside it. As $D(t)$ increases, persistence within the feasibility window requires compensatory vertical growth, so plants must increase $h(t)$ to maintain $h_s(t)$ inside the viable interval.
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{gf.png}
+    \caption{Enter Caption}
+    \label{fig:placeholder}
+\end{figure}
+
+
+
+Define the following regions:
+
+\begin{align}
+\mathcal{V} \;:=\;& 
+\Big\{(h,t,x,y)\;\Big|\;
+D_T < h(t)+A_{[x,y]}-D(t) < \tfrac{g_b}{k} \Big\},
+\\[6pt]
+\mathcal{D} \;:=\;& 
+\Big\{(h,t,x,y)\;\Big|\;
+h(t)+A_{[x,y]}-D(t) \le D_T \Big\},
+\\[6pt]
+\mathcal{N} \;:=\;& 
+\Big\{(h,t,x,y)\;\Big|\;
+h(t)+A_{[x,y]}-D(t) \ge \tfrac{g_b}{k} \Big\}.
+\end{align}
+
+Equivalently, in height coordinates \(h(t)\):
+
+\begin{align}
+\mathcal{V} \;=\;& 
+\Big\{ h \;\Big|\;
+D(t)-A_{[x,y]}+D_T < h(t) < D(t)-A_{[x,y]}+\tfrac{g_b}{k} \Big\},\\
+\mathcal{D} \;=\;& 
+\Big\{ h \;\Big|\;
+h(t) \le D(t)-A_{[x,y]}+D_T \Big\},\\
+\mathcal{N} \;=\;& 
+\Big\{ h \;\Big|\;
+h(t) \ge D(t)-A_{[x,y]}+\tfrac{g_b}{k} \Big\}.
+\end{align}
+
+
+
+
+\subsubsection{Attractor Structure and Self-Regulation}
+
+For plants within the ecological viable domain (i.e., $g(h_s)>0$), growth is regulated by submerged-height dynamics $h_s$, with
+\begin{equation}
+g(h_s) = g_b - k h_s .
+\label{eq:growth_term}
+\end{equation}
+Using the state transformation
+\begin{equation}
+h_s(t) = h(t) + A_{[x,y]} - D(t),
+\label{eq:state_transformation}
+\end{equation}
+the rate of change becomes
+\begin{equation}
+\frac{d h_s}{d t} = \frac{d h}{d t} - \frac{d D(t)}{d t}.
+\label{eq:hs_dot}
+\end{equation}
+The system admits equilibria where $\dot{h}_s = 0$, i.e.,
+\begin{equation}
+h\,(g_b - k h_s) = \frac{dD(t)}{dt}.
+\label{eq:equilibrium_condition}
+\end{equation}
+Substituting \eqref{eq:state_transformation} yields the quadratic equation in $h$:
+\begin{equation}
+-k h^2 + \big[g_b - k(A - D(t))\big] h - \frac{dD(t)}{dt} = 0.
+\label{eq:quadratic_h}
+\end{equation}
+Let $\alpha(t) = g_b - k(A - D(t))$. The roots are
+\begin{equation}
+h_{\pm}(t) = \frac{\alpha(t) \mp \sqrt{\alpha(t)^2 - 4k\,\frac{dD(t)}{dt}}}{2k},
+\label{eq:roots_h}
+\end{equation}
+provided the discriminant is non-negative.
+
+When $\frac{dD(t)}{dt}=0$, the quadratic yields two roots: $h_-=0$ and $h_+ = \frac{g_b}{k} - (A - D(t))$. The root $h_-=0$ corresponds to the boundary where growth is zero because height is zero, matching the absence of flooding leading to fix above water height, this is not reachable in parameter space since $h>0$. The other root gives the non-trivial equilibrium
+\begin{equation}
+ h_+ = \frac{g_b}{k} - (A - D(t)),\qquad h_s^* = \frac{g_b}{k}, \qquad g(h_s^*)=0,
+\label{eq:no_flood_equilibrium}
+\end{equation}
+which represents the stable attractor at which intrinsic growth is 0 because $h_s$ is such that the intrinsic growth function is 0.  Consider the right-hand side of \eqref{eq:quadratic_h} written as a function of $h$:
+\[
+\dot h_s
+=
+-kh^2+\alpha(t)h-\dot D(t),
+\qquad
+\alpha(t)=g_b-k(A-D(t)).
+\]
+
+Since this expression is differentiable in $h$, local stability of an equilibrium
+$h^*$ is determined by
+\[
+\frac{d}{dh}\big(\dot h_s\big)
+=
+-2kh+\alpha(t).
+\]
+
+Evaluating at the equilibria $h_\pm$ gives:
+\[
+\frac{d}{dh}\big(\dot h_s\big)\Big|_{h=h_-}
+=
++\sqrt{\alpha(t)^2-4k\dot D(t)} > 0,
+\]
+so $h_-$ is unstable, whereas
+\[
+\frac{d}{dh}\big(\dot h_s\big)\Big|_{h=h_+}
+=
+-\sqrt{\alpha(t)^2-4k\dot D(t)} < 0,
+\]
+so $h_+$ is locally asymptotically stable(within $(h_{-},\infty)$).
+
+Thus, plants starting with small but positive biomass (near the lower boundary $h\approx 0^+$) are repelled away from this lower equilibrium and converge monotonically toward the stable attractor at $h_s^* = g_b/k$, realizing intrinsic self-regulation: they reach a fixed height above water and cease growing, rather than exhibiting unbounded growth or logistic saturation.
+
+When $\frac{dD(t)}{dt}>0$ (monotonic flooding) and the discriminant is positive, there still exist \textbf{two} equilibria, and the overall phase portrait structure remains qualitatively similar to the no-flood case.  The \textbf{stable} attractor corresponds to the equilibrium biomass $h$ at which the instantaneous growth term $h\, g(h_s)$ exactly equals the flood rise rate $\frac{dD(t)}{dt}$. Since $\frac{dD(t)}{dt}>0$, this requires $h_s < \frac{g_b}{k}$ so that some intrinsic growth capacity remains to compensate for the ongoing inundation.
+
+The unstable equilibrium corresponds to the minimum biomass height $h$ required for the growth term $h\, g(h_s)$ to equalize the flood rate. Because $\frac{dD(t)}{dt}>0$, this necessarily means this points requires $h>0$, that is, exist a minimum viable $h$.Thus the presence of flooding therefore creates a region within the viable domain $\mathcal{V}$ where admissible plant heights generate insufficient growth to match the flood rise rate. 
+
+This introduces a tipping point: below the unstable equilibrium (too small \(h\)), flood rise outpaces growth, leading to trajectories that are repelled toward increasing submergence, with eventual drowning. Above this unstable threshold, trajectories are attracted to the stable equilibrium, where growth balances the flood forcing.
+
+The unstable equilibrium \(h_{-}^*\) acts as a separatrix in the \(h\)-dynamics:
+\begin{itemize}
+\item Trajectories with \(h > h_{-}^*\) (i.e.\ sufficiently large plant height) satisfy \(\dot h > 0\) in the interior interval and are attracted toward the stable attractor \(h_{+}^*\), where growth compensates the flooding rate.
+\item Trajectories with \(h < h_{-}^*\) (i.e.\ too small initial height) satisfy \(\dot h < 0\) and are repelled toward decreasing \(h\), implying increasing relative submergence and inevitable drowning.
+\end{itemize}
+
+Both equilibria are not fixed: their locations shift dynamically due to the time-dependence of the topography \(A(t)\) and the flood level \(D(t)\), so the separatrix \(h_{-}^*(t)\) and attractor \(h_{+}^*(t)\) move in time. Thus they are better defined as instantaneous (or frozen-time) equilibria of the system obtained by holding time fixed.
+
+\subsubsection{Persistence Domain}
+
+Assuming a monotonically increasing flood level $\tfrac{dD}{dt}>0$, failure to satisfy the growth--flood balance condition before the drowning threshold is crossed implies irreversible loss of viability: once $h_s < D_T$, system trajectories cannot re-enter the viable domain without external forcing, and the plant becomes permanently drowned.
+
+The condition for persistence within the viable domain is
+\begin{equation}
+\frac{dh_s}{dt} > 0,
+\end{equation}
+so that intrinsic growth outpaces inundation and the submerged height $h_s$ remains above the critical tolerance threshold. This persistence condition can be written as
+\begin{equation}
+\frac{dh_s}{dt} = \frac{dh}{dt} - \frac{dD(t)}{dt} > 0 .
+\end{equation}
+
+Considering the no flood-scenario $\frac{dD(t)}{dt}$. Solving the inequality by identifying the zeros of each factor gives the two roots
+\begin{equation}
+h^- = 0,
+\qquad
+h^+ = \frac{g_b}{k} - \big(A - D(t)\big).
+\end{equation}
+
+Those are exactly the attractor points of the system, i.e. when $\frac{dh_s}{dt}=0$. Since the left-hand side is the product of two linear terms, it is positive only when both factors have the same sign. Therefore, the inequality holds for
+\begin{equation}
+0 < h < \frac{g_b}{k} - \big(A - D(t)\big).
+\end{equation}
+
+
+Thus, in the absence of inundation dynamics, persistence is governed by the growth-controlled viability interval
+\begin{equation}
+h \in \left(0,\; \frac{g_b}{k} - \big(A - D(t)\big)\right),
+\end{equation}
+which represents a purely growth-limited regime, with topography and flood level acting only as geometric shifts of the effective equilibrium height. 
+
+In the no-flood regime ($D(t)=\text{const.}$), since this interval defines the submerged-height space on which
+\[
+\frac{dh_s}{dt} > 0,
+\]
+all trajectories within it are driven monotonically toward the upper boundary $h_s = g_b/k$ (growth cap), and away from the lower boundary. Since this persistence interval coincides with the feasibility window, it follows that any plant that start in $\mathcal{V}$ grows until cap.
+
+Consider now the general case of rising flood at a constant rate $\dot D(t)= C$, corresponding to active inundation dynamics. The persistence condition is
+\begin{equation}
+h\Big(g_b - k\big(h + A - D(t)\big)\Big)  > C.
+\end{equation}
+
+\[
+f(h;C)=-kh^2+\alpha h-C,\qquad \alpha=g_b-k(A-D(t)),\; k>0,
+\]
+\[
+f(h;C)=f(h;0)-C,
+\qquad
+f(h;0)= -kh^2+\alpha h.
+\]
+Where the roots are:
+\[
+h_{1,2}(C)
+=
+\frac{\alpha \;\mp\; \sqrt{\alpha^2-4kC}}{2k},
+\qquad (k>0),
+\]
+Let \(h_1(C)<h_2(C)\) be the roots of \(f(h;C)=0\). For \(C=0\) we have the roots of the no flood scenario:
+\[
+h_1(0)=0,\qquad h_2(0)=\frac{\alpha}{k}.
+\]
+
+Given the concavity of the equation we can write the monotone ordering for any $C$ as:
+\[
+C_1>C_2 \;\Rightarrow\;
+h_1(C_1)>h_1(C_2),\qquad
+h_2(C_1)<h_2(C_2).
+\]
+
+In particular:
+\[
+C>0:\quad 0<h_1(C)<h_2(C)<\frac{\alpha}{k},
+\]
+\[
+C<0:\quad h_1(C)<0<\frac{\alpha}{k}<h_2(C).
+\]
+
+\[
+-kh^2+\alpha h-C=0
+\;\;\Longleftrightarrow\;\;
+kh^2-\alpha h + C = 0,
+\qquad \alpha=g_b-k(A-D(t)).
+\]Although the explicit expressions for the roots are available in closed form, they are unwieldy and provide little intuition. The qualitative structure of the quadratic inequality is sufficient to characterize the dynamics. Since \( f(h;C) \) is concave in \( h \) for \( k>0 \), the persistence condition \( f(h;C)>0 \) defines a single admissible interval \( (h_1(C), h_2(C)) \) whenever real roots exist. The ordering and motion of these roots with respect to the flood rate \( C \) determine how the viable growth region deforms under inundation.
+
+For \( C>0 \), corresponding to a rising flood, the lower root becomes strictly positive, \( h_1(C)>0 \). This introduces a finite critical height below which growth cannot compensate inundation. Unlike the static case \( C=0 \), where the lower boundary is fixed at \( h=0 \), this threshold lies inside the physically relevant state space. As a consequence, there exist positive plant heights for which net growth is negative: trajectories that would be viable in the absence of flooding can now enter a regime of decline.
+
+Dynamically, the two roots acquire a clear stability structure. The lower root \( h_1(C) \) is an unstable equilibrium and therefore acts as a separatrix in height space. Trajectories that cross below this threshold are driven toward collapse and eventual drowning. The upper root \( h_2(C) \), by contrast, is a stable equilibrium: trajectories within the admissible interval are attracted toward it, representing a balance between elongation and flood forcing. The dynamics are thus organized by a genuine tipping structure, with a finite critical height separating persistence from extinction.
+
+Time dependence enters through \( D(t) \), which shifts the entire growth profile in height space. Increasing flood level does not merely translate the persistence interval; it also modifies the growth response itself by increasing the effective growth effort at any given \( h \) through increased submergence. In principle, this upward shift of the growth profile can bring trajectories that were previously outside the viable interval back into it. In practice, however, this compensatory mechanism is bounded by the intrinsic growth cap imposed by the drowning threshold, which prevents unbounded recovery at high submergence.
+
+By contrast, increases in the flood rate \( C \) contract the persistence interval itself by moving the two roots toward each other. Loss of viability can therefore occur through two distinct mechanisms:
+\begin{enumerate}
+    \item \emph{Dynamical escape}, when trajectories cross the unstable lower boundary \( h_1(C) \);
+    \item \emph{Geometric displacement}, when the persistence window shifts or shrinks past an otherwise viable trajectory.
+\end{enumerate}
+
+Because of the stable--unstable structure of the two boundaries, trajectories displaced above the upper boundary tend to slide back into the viable region, while trajectories that cross the lower boundary enter an irreversible drowning regime. Recovery from this regime is only theoretically possible through the upward shift of the growth profile induced by increasing submergence, but in practice is limited by the growth cap, producing a race between flood forcing and compensatory elongation.
+
+In summary, the coupling between height \( h \) and submergence-dependent growth \( g(h_s) \) generates a concave net-growth profile in \( \frac{dh_s}{dt}(h) \)-space, which directly encodes the balance between intrinsic growth and flood forcing. The roots of this profile define a moving viability corridor whose lower boundary is an emergent drowning threshold that does not depend on the explicit drowning cutoff \( DT \), but arises from the dynamical imbalance between growth and inundation. Hard growth caps such as \( DT \) act only to regularize this mechanism, preventing unbounded compensatory growth at high submergence. Persistence and extinction are therefore governed not by static thresholds, but by the interaction between profile deformation, root motion, and trajectory flow in height space.
+
+The four upper panels in Figure~\ref{fig:1} illustrate the geometry of the growth profile in the absence of active flooding ($\dot D=0$). In this regime, the net growth function is a concave quadratic intersecting the horizontal axis at $h=0$ and at the geometry-dependent growth cap $h=\frac{g_b}{k}-(A-D)$. The lower root is unstable and the upper root globally attracting for $h>0$, so all admissible trajectories converge monotonically to the intrinsic growth cap. Variations in flood level $D$ or plant altitude $A$ shift this quadratic profile without altering its qualitative structure: flood level translates the profile in height space, while altitude shifts the effective growth cap.
+
+
+The four lower panels in Figure~\ref{fig:1} illustrate how this changes under under flooding. The introduction of a rising flood creates a region with \( h>0 \) in which \( \frac{dh_s}{dt}<0 \), i.e.\ a physically relevant domain where inundation outpaces growth. This region emerges from the downward displacement of the net growth profile induced by the flood forcing term \( C \). As a result, positive-height states that were viable in the no-flood case become dynamically unstable. Moreover, the upper root from the no-flood case no longer corresponds to a balance point: at that height, growth is zero and flood dominates. Under flooding, the new balance height is shifted to a lower value, corresponding to the stable equilibrium at which elongation exactly compensates inundation. Aside from these structural changes in the location and stability of equilibria, the qualitative organization of the dynamics remains similar to the no-flood case, with trajectories structured by a concave growth profile and organized by stable and unstable boundaries.
+
+\newpage
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{static.png}
+    \includegraphics[width=0.9\linewidth]{dyn.png}
+\caption{
+Dynamics of plant growth under varying flood levels and plant altitudes. 
+\textbf{Upper panels (no flooding):} The growth function intersects the horizontal axis at \(h=0\) and at the geometry-dependent growth cap, defining the persistence window. Panel (a) shows the reference configuration. Panel (b) illustrates the effect of increasing flood level, which shifts the growth profile upward and leftward, raising the growth cap and increasing growth stress at each height. Panel (c) shows the effect of increasing plant altitude \(A\), which shifts the profile downward and lowers the growth cap. Panel (d) illustrates a configuration where \(A\) is sufficiently high relative to the flood level that growth is impossible for any \(h\).
+\textbf{Lower panels (active flooding):} The introduction of flood forcing creates a region with \(h>0\) where \(\frac{dh_s}{dt}<0\), corresponding to states in which inundation outpaces growth. The former upper root from the no-flood case is no longer a balance point with a new stable equilibrium emerging at a lower height where growth balances flooding. Despite these shifts in equilibrium structure, the overall concave geometry of the growth profile remain preserved.
+}
+    \label{fig:1}
+\end{figure}
+\newpage
+\subsubsection{Failure Mechanism}
+Even before considering the drowning threshold, for plants inside the persistence window three distinct mechanisms can be inferred to lead to exit:
+
+\begin{enumerate}
+\item \textbf{Dynamical divergence (threshold crossing).}  
+The trajectory crosses below the unstable equilibrium \(h_1(C)\), which acts as a separatrix. 
+Below this critical height, intrinsic growth is structurally insufficient to compensate the flood rise, so 
+\(\dot h_s<0\) and the system is driven irreversibly toward increasing submergence and drowning. 
+This is a genuine tipping mechanism generated by the internal nonlinear dynamics. If the trajectory is inside the window by definition, it won't naturally cross the lower boundary, unless the window itself shifts.
+
+\item \textbf{Viability-window displacement (geometric loss of feasibility).}  
+Even if the trajectory remains dynamically stable, the entire persistence interval 
+\((h_1(C),h_2(C))\) can shift in height space due to changes in the flood level \(D(t)\) or based on the topography position of the plant \(A_{x,y}\). 
+A plant may exit the viable region not because of instability, but because the admissible corridor itself moves past the state.
+
+\item \textbf{Viability-window contraction (rate-induced collapse).}  
+An increase in the flood rate \(C=\dot D(t)\) shrinks the persistence interval by moving the two roots 
+\(h_1(C)\) and \(h_2(C)\) toward each other. 
+Persistence can therefore fail even for trajectories initially well inside the viable region, 
+because the growth--flood balance window collapses around them and eliminates admissible states. This could be specially critical in shock flood scenarios.
+\end{enumerate}
+
+\subsubsection{Trajectory Analysis}
+
+Under a monotonically rising flood, any plant that starts in the deep region \(\mathcal{D}\) cannot recover: growth is infeasible and submergence increases monotonically. The relevant dynamics therefore concern plants initially located in the viable region \(\mathcal{V}\) or the non-submerged region \(\mathcal{N}\).
+
+Consider a plant that begins in \(\mathcal{N}\) with initial height \(h_0\). Let \(t_1\) denote the time at which it first enters the viable region \(\mathcal{V}\), defined by the crossing condition
+\[
+h_s(t_1) = \frac{g_b}{k}.
+\]
+Using the state relation \(h = h_s + A - D(t)\), this implies
+\[
+h_0 = \frac{g_b}{k} + A - D(t_1),
+\]
+or equivalently,
+\[
+D(t_1) - A - \frac{g_b}{k} = h_0.
+\]
+This relation shows that entry into \(\mathcal{V}\) occurs when the relative growth cap \(g_b/k\), shifted by the geometric term \(A - D(t)\), coincides with the initial plant height. Prior to \(t_1\), the plant lies in \(\mathcal{N}\) and growth is suppressed. At \(t_1\), although the plant enters \(\mathcal{V}\) geometrically, it lies exactly on the boundary \(g(h_s)=0\), and therefore, under nonzero flood rate, satisfies \(\dot h_s < 0\). Geometric entry into \(\mathcal{V}\) thus does not imply dynamical persistence.
+
+If at time \(t_1\) the persistence window exists (i.e.\ the discriminant \(\Delta>0\)), two real roots \(h_1(C)\) and \(h_2(C)\) define the persistence interval. Since entry occurs from above, the trajectory initially lies outside the upper boundary. The upper equilibrium branch is dynamically stable and attracts the trajectory into the persistence window, producing convergence toward the growth--flood balance equilibrium. The plant then remains on this equilibrium branch as long as the flood forcing remains stationary, even if the window itself shifts.
+
+If instead \(\Delta<0\), no real roots exist and no plant height satisfies the growth--flood balance condition. In this regime, the concave growth profile lies entirely below the \(\dot h_s=0\) line, implying that flooding dominates growth at all heights. As the flood increases, the growth profile is displaced upward and first becomes tangent to the equilibrium line at a single critical point \(H^*\), after which two real roots are created. This marks the emergence of the persistence window as flood increases relative to a fixed altitude \(A\).
+
+Let \(t_2\) denote the time at which this tangency occurs, defined by
+\[
+\frac{dh_s}{dt}(H^*) = 0, \qquad h(t_2)=H^*.
+\]
+Survival then requires that the plant grows sufficiently between \(t_1\) and \(t_2\) to reach this critical height. This defines the survival condition
+\begin{equation}
+h(t_2) - h(t_1)
+= \int_{t_1}^{t_2} h(t)\, g\!\left(h_s(t)\right)\, dt 
+\;\ge\; H^* - h_0.
+\end{equation}
+Trajectories above the upper root are attracted toward the upper equilibrium branch and converge to the growth cap, while trajectories below the lower root are expelled from the persistence window and driven toward extinction. Importantly, this condition is independent of the drowning threshold \(D_T\). Survival is governed by a race condition: whether the plant can generate sufficient height to enter the persistence window before the growth--flood balance structure becomes dynamically accessible. The drowning threshold acts only as a hard physiological cutoff, not as a determinant of the existence or structure of the persistence corridor itself.
+
+For fixed \(A\) and \(h(t)\), increasing flood levels increase growth effort through the growth-effort function, shifting the entire concave growth profile upward and decreasing the lower root. Higher effort implies that even smaller plants can transiently outpace flooding. It follows that any trajectory lying below the critical survival threshold at \(t_2\) may eventually be shifted into the persistence window as flood increases and growth effort rises. However, this transition must occur before the drowning threshold is reached, since \(D_T\) annihilates growth. In this sense, the drowning threshold imposes an upper bound on the maximum growth effort the plant can experience. If the trajectory fails to enter the persistence window before this bound is reached, extinction becomes inevitable.
+
+Thus, trajectory structure for these plants that cross into \(\mathcal{V}\) and their outcomes are primarily determined by a small set of coupled variables with distinct dynamical roles. The geometric parameters \(A\) and \(D(t)\) set the plant’s relative position and control geometric access to the viable region. The flood rate \(C=\dot D(t)\) governs the displacement of the growth profile and determines the existence, width, and stability of the persistence window through the discriminant \(\Delta\). The growth parameters \(g_b\) and \(k\) fix the intrinsic growth scale, the curvature of the growth profile, and the location of the relative growth cap \(g_b/k\). Initial height \(h_0\) determines whether dynamics are governed by attraction to an existing equilibrium or by a race condition preceding window formation, and define the starting position and growth for the race. The drowning threshold \(D_T\) acts only as a terminal physiological cutoff, limiting maximal growth effort without influencing the existence or structure of the persistence corridor.
+
+Figure~\ref{fig:traj} illustrates these dynamics. Panel (a) shows a plant that has just entered the viable region $\mathcal{V}$, lying on the boundary $g(h_s)=0$. Panel (b) depicts the critical time $t_2$, at which the growth profile becomes tangent to the $\dot h_s=0$ line and the separatrix is created. Panel (c) shows the emergence of the two instantaneous roots (upper stable branch and lower unstable branch), which define the persistence window. Panel (d) illustrates how increasing growth effort shifts the growth profile, allowing trajectories that were previously below the unstable threshold to enter the persistence window.
+
+Plants starting inside \(\mathcal{V}\) differ only in initial position; their subsequent dynamics follow the same structural mechanisms (need to develop this a bit).
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.2\linewidth]{T!.png}
+\caption{Trajectory structure under monotonically increasing flood. (a) A plant enters the viable region $\mathcal{V}$ at the geometric boundary $g(h_s)=0$. (b) At time $t_2$, the growth profile becomes tangent to the $\dot h_s=0$ line, creating a separatrix. (c) Two instantaneous equilibria emerge, defining the persistence window. (d) Increased growth effort shifts the growth profile, permitting some trajectories to cross the unstable threshold and converge toward the stable branch.}    \label{fig:traj}
+\end{figure}
+
+\newpage
+\subsubsection{Plant Classification}
+Let $t_1$ denote the initial time (minimum flood level) and $t_2$ the final time (maximum flood level).  
+Define the instantaneous growth–flood balance function
+\[
+f(h_s(t);t) \;=\; h_s(t)\Big(g_b - k\big(h_s(t)+A-D(t)\big)\Big) - \dot D(t),
+\]
+and let
+\[
+h_{s,\max} = \max_{t\in[t_1,t_2]} h_s(t), \qquad 
+\dot h_{s,\max} = \max_{t\in[t_1,t_2]} \dot h_s(t).
+\]
+
+Plants are classified according to their state at time $t_2$ as follows:
+
+\begin{enumerate}
+
+\item \textbf{Persistent growth class.}  
+\[
+\exists\, t\in[t_1,t_2] \;:\; f(h_s(t);t)>0,
+\qquad 
+\dot h_{s,\max} > \dot D(t),
+\qquad 
+h_s(t_2) \to h_{\text{cap}}.
+\]
+Growth outpaces flood forcing and the plant converges to the upper growth bound.
+
+\item \textbf{Flood-limited growth class.}  
+\[
+\exists\, t\in[t_1,t_2] \;:\; f(h_s(t);t)>0,
+\qquad 
+\dot h_{s,\max} \le \dot D(t),
+\qquad 
+h_s(t_2) < D(t_2).
+\]
+Growth is positive but is slower than flood rise, leading to progressive submergence.
+
+\item \textbf{Shallow class}  
+\[
+f(h_s(t);t)\le 0 \;\;\forall t\in[t_1,t_2],
+\qquad 
+h_{s,\max} < D(t_2),
+\qquad 
+h_s(t_2) > 0.
+\]
+Growth is not feasible, plants is never submerged, remaining in $\mathcal{N}$ for the entire flood.
+
+\item \textbf{Deep class}  
+\[
+f(h_s(t);t)\le 0 \;\;\forall t\in[t_1,t_2],
+\qquad 
+h_s(t_2) \le 0
+\quad \text{or} \quad
+h_s(t_2) \le D(t_2) - DT.
+\]
+Growth is not feasible, plant is always to deep, remaining in $\mathcal{D}$ for the entire flood.
+\end{enumerate}
+
+Both 1 and 2 can start in $\mathcal{V}$, or in $\mathcal{N}$ and enter $\mathcal{V}$ at some point in the flood. 
+
+
+
+
+\newpage
+\section{Numerical Experiments}
+\subsection{Recovery of Analytical Predictions}
+We can illustrate some of the predicted dynamics using numerically simulated trajectories. 
+Figure~\ref{fig:trajec} shows two trajectories obtained under the same parameter configuration but with slightly different initial conditions. Since both simulations share identical geometric and growth parameters, growth begins at the same time in each case. However, the trajectory with the larger initial height $h_0$ accumulates sufficient growth by time $t_2$ to remain within (or reenter) the persistence window, whereas the other trajectory fails to do so and ultimately converges to drowning. In this example, a clear separation between growth and drowning outcomes can be established solely based on the initial height $h_0$.
+
+Figure~\ref{fig:phase} presents the phase plane in terms of $h$ and $\frac{dh}{dt}$. The trajectories begin near the lower boundary of the persistence window (although this boundary varies in time). Once inside the window, successful trajectories move toward the upper boundary. In contrast, the trajectory that eventually drowns fails to enter the persistence window in time, leading to its eventual collapse when $h_s=DT$. 
+
+Note (Y.W.): I think we can do a lot more here i.e.: prove the shirking of the window with higher flood, prove reentry by the growth effort increasing, etc... However, it would be good to get some confirmation on the analytics first, to ensure it is mathematically consistent.
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth]{1aaaa.png}
+    \caption{Trajectory for plants with exactly the same parameters, but with $h_0=0.025$  or $h_0=0.02$. Trajectory shows the bifurcation and the role of $h_0$ in it.}
+    \label{fig:trajec}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{realizedtraj.png}
+    \caption{Trajectory (in terms of phase plan) for plants with exactly the same parameters, but with $h_0=0.025$ or $h_0=0.02$. }
+    \label{fig:phase}
+\end{figure}
+
+
+\newpage
+\subsection{Sasayama parameter fit}
+
+To evaluate the model under biologically realistic conditions, we parameterized the growth function using empirical estimates from \cite{sasayama} for the submergence response of \textit{O.}~(species name). The fitted parameters yielded a baseline growth rate $g_b = 0.22$ and a submergence sensitivity $k = -0.0022$. These values determine the intrinsic growth cap $g_b/k$ and the curvature of the growth profile, thereby fixing both the maximum attainable growth rate and its sensitivity to increasing submergence.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.6\linewidth]{water.png}
+    \caption{Water-level dynamics generated by the sinusoidal forcing function for $C_F$ values ranging from $1$ to $1.8$, with an imposed upper cap fixing the maximum water level. The shaded region represents the variation in the rate of water-level change induced by increasing $C_F$, while preserving the total seasonal amplitude.}
+    \label{fig:water}
+\end{figure}
+
+Flood dynamics were modeled as a sinusoidal forcing function,
+\begin{equation}
+W(t) = W_0 + (1000\,C_F)\sin\!\left(\frac{2\pi t}{D} + \frac{FPh}{D}\right),
+\end{equation}
+where $W_0$ is the mean water level, $D$ the flood period, $FPh$ a phase parameter, and $C_F$ a scaling coefficient controlling the flood rate.
+
+To isolate rate-induced effects from amplitude effects, the function was subjected to an upper cap fixing the maximum water level. Thus, variations in $C_F$ modify the rate of water-level change without altering the total seasonal range. The resulting plateau at peak water ensures sufficient time for trajectories to converge to their dynamical outcome (persistence or extinction). The resulting water-level function is shown in Figure~\ref{fig:water}, with shading indicating the variation introduced as $C_F$ increases from $1$ to $1.8$.
+
+Figure~\ref{fig:sta} shows the resulting trajectories for different initial altitudes $A$, under flooding forcing values ranging from $1$ to $1.8$, with $h_0=0.01$. The results clearly identify the never-grow regions and a separatrix that divides the viable trajectories into two classes: those that grow toward the growth cap and those that eventually drown.
+
+In figure~\ref{fig:ssss} we see that increasing $h_0$ makes crossing this barrier easier, and more plants can resist higher levels of flooding. The opposite is true for deceasing $h_0$. The figure shows a strange shape for this separatrix that possibly is related to the form of the flood function and it's derivative. Figure ~\ref{fig:a} shows that increasing $h_0$ eventually leads to all plants resisting flood ($h_0>h^*_-$), thus all plants inside the viable region grow.
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.45\linewidth]{biomass classification.png}
+    \includegraphics[width=0.45\linewidth]{classificatio.png}
+    \caption{Classification of dynamical outcomes under flooding forcing values ranging from $1$ to $1.8$. 
+    \textbf{Left:} Biomass trajectories for different initial altitudes $A$, showing three possible outcomes: convergence to the growth cap (persistence), eventual drowning (extinction), and the never-grow region. 
+    \textbf{Right:} Phase-space classification highlighting the separatrix that partitions viable initial conditions into trajectories that reach the growth cap and those that eventually drown.}
+    \label{fig:sta}
+\end{figure}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.45\linewidth]{c3.png}
+    \includegraphics[width=0.45\linewidth]{c2.png}
+    \caption{Sensitivity of system dynamics to changes in the baseline altitude parameter $h_0$. 
+    \textbf{Left:}  Results obtained with $h_0$ doubled ($2h_0$).
+    \textbf{Right:} Results obtained with $h_0$ reduced by half ($h_0/2$).}
+    \label{fig:ssss}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.45\linewidth]{c5.png}
+    \includegraphics[width=0.45\linewidth]{c4.png}
+    \caption{Sensitivity of system dynamics to changes in the baseline altitude parameter $h_0$ when increasing it close to the separatrix. 
+    \textbf{Left:}  Results obtained with $h_0$ multiplied by ten.
+    \textbf{Right:} Results obtained with $h_0$ multiplied by fifty}
+    \label{fig:a}
+\end{figure}
+
+
+\newpage
+\section{Multi-Generational Model}
+
+Each plant grows according to the single-generation growth model described previously. At the end of a generation, plants that satisfy the survival criterion at time $t_2$ reproduce. Specifically, plant $i$ produces $k$ offspring if
+\begin{equation}
+h_i(t_2) > DT - A_i,
+\end{equation}
+where $DT$ represents the flooding threshold and $A_i$ is the initial altitude of plant $i$. To reduce computational cost, each generation is simulated only until the common terminal time $t_2$.
+
+Offspring are spatially distributed in the vicinity of their parent. Their positions are sampled from a multivariate normal distribution centered at the parent’s location:
+\begin{equation}
+\mathbf{x}_{i,j}^{(t+1)} \sim \mathcal{N}\left(\mathbf{x}_i^{(t)}, \Sigma\right),
+\end{equation}
+where $\mathbf{x}_i^{(t)}$ is the position of parent $i$ at generation $t$, $j = 1, \dots, k$ indexes the offspring, and $\Sigma$ is the covariance matrix controlling spatial dispersion.
+
+At the beginning of generation $t+1$, all parent plants are removed and replaced by their offspring. To impose local density regulation and limit computational complexity, the spatial domain is partitioned into $P_D$ equal grid cells, and at most one plant is retained per cell. If multiple offspring fall within the same cell, one is selected uniformly at random and the others are discarded. This implies a maximum global population size of $P_D$ individuals, corresponding to one plant per cell of area $1/P_D$ of the total domain. After spatial filtering, the growth--reproduction cycle is repeated for the next generation. For each scenario, the experiment is repeated 10 times.
+
+The lake is modeled as an idealized, radially symmetric basin centered at $(0.5,\,0.5)$. The bathymetry is given by
+\[
+A(x,y) = 900 - H_{\max}\exp\!\left(-\frac{(x-x_0)^2+(y-y_0)^2}{2\sigma^2}\right),
+\]
+with $(x_0,y_0)=(0.5,0.5)$, $H_{\max}=1000$, and $\sigma=0.5$. 
+This produces a smooth Gaussian depression with maximum depth at the center and a continuous radial gradient toward the margins. The resulting field defines the spatial altitude parameter used in the growth--flood dynamics.
+
+\subsection{Population Dynamics Under Structured Flood Forcing}
+
+Figure~\ref{fig:multishock} illustrates a discrete shock event applied over a five-generation window (panel a). The pulse temporarily reduces the viable reproductive window, producing a contraction in population size (panel b), followed by recovery once the pulse ends. The speed and extent of recovery depend on demographic factors such as seed availability and dispersal capacity, which determine how quickly individuals can reoccupy the persistence corridor.
+
+Figure~\ref{fig:shift} shows the contrasting case in which the increase in $C_f$ is permanent. In this regime, the contraction of the viable region is not reversed, leading to sustained population decline and potential long-term collapse.
+
+Figure~\ref{fig:linear} presents a gradual, generation-by-generation increase in flood intensity (panel a) and the corresponding population trajectory (panel b). As $C_f$ increases, the viable region in phase space contracts continuously, reducing the proportion of individuals satisfying the reproduction criterion. The population correspondingly declines in a smooth and progressive manner, reflecting the continuous displacement of the persistence window rather than an abrupt structural loss.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.45\linewidth]{shock/pulse_schedule.png}
+    \includegraphics[width=0.45\linewidth]{shock/population_multi_run_summary.png}
+    \caption{Discrete flood pulse applied over multiple generations (left: forcing schedule). The temporary increase in flood intensity reduces the viable reproductive window, producing a contraction in population size (right), followed by recovery once the pulse ends.}
+    \label{fig:multishock}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.45\linewidth]{shift/pulse_schedule.png}
+    \hfill
+    \includegraphics[width=0.45\linewidth]{shift/population_multi_run_summary.png}
+    \caption{Permanent increase in flood intensity (left: forcing schedule). The sustained rise in $C_f$ permanently contracts the viable reproductive window, leading to persistent population decline (right).}
+    \label{fig:shift}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.45\linewidth]{linera/pulse_schedule.png}
+    \hfill
+    \includegraphics[width=0.45\linewidth]{linera/population_multi_run_summary.png}
+    \caption{Gradual, generation-by-generation increase in flood intensity (left: linear forcing). The continuous contraction of the viable region produces a smooth and progressive population decline (right).}
+    \label{fig:linear}
+\end{figure}
+
+\paragraph{To do:} The current idealized lake configuration produces relatively uniform spatial patterns. Extending the model to include realistic topography and directional dispersal may introduce spatial heterogeneity and richer  behavior.
+
+\end{document}

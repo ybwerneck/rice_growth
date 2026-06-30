@@ -1,0 +1,26 @@
+# Reproducible run outputs
+outputs/
+output/
+output_*/
+frames/
+
+# Quarantined old artifacts (kept on disk, not in git)
+scratch/old_outputs/
+
+# Redundant source archive (its contents are unpacked in reports/v1/)
+reports/*.zip
+
+# Stray generated images/artifacts at the repo root
+# (report figures live under reports/ and are NOT ignored)
+/*.png
+/*.gif
+/*.npz
+saida.out
+saida.err
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
