@@ -31,10 +31,11 @@ time = np.linspace(0, T, steps)
 # PARAMETER SETS (DIRECTLY MATCH ANALYTICAL FIGURE)
 # =================================================
 
+# Paper convention: k > 0 in g(h_s) = g_b - k*h_s.
 # -------- Static flood (D_dot = 0) --------
 param_sets_static = [
-    {"g_b": 1.0, "k": -0.5, "A": 1.0, "D": 4.0, "D_dot": 0, "DT": -4},
-    {"g_b": 1.0, "k": -0.5, "A": 2.0, "D": 4.0, "D_dot": 0, "DT": -4},
+    {"g_b": 1.0, "k": 0.5, "A": 1.0, "D": 4.0, "D_dot": 0, "DT": -4},
+    {"g_b": 1.0, "k": 0.5, "A": 2.0, "D": 4.0, "D_dot": 0, "DT": -4},
 ]
 
 # -------- Active flooding (D_dot > 0) --------
@@ -42,8 +43,8 @@ param_sets_static = [
 # weirdly, starting smaller leads to higher biomass, maybe because the initial
 # condition is more harsh.
 param_sets_dynamic = [
-    {"g_b": 1.0, "k": -0.5, "A": 10.0, "D": 4.0, "D_dot": 1.5, "DT": -2, "b0": 0.025},
-    {"g_b": 1.0, "k": -0.5, "A": 10.0, "D": 4.0, "D_dot": 1.5, "DT": -2, "b0": 0.02},
+    {"g_b": 1.0, "k": 0.5, "A": 10.0, "D": 4.0, "D_dot": 1.5, "DT": -2, "b0": 0.025},
+    {"g_b": 1.0, "k": 0.5, "A": 10.0, "D": 4.0, "D_dot": 1.5, "DT": -2, "b0": 0.02},
 ]
 
 # =================================================

@@ -98,12 +98,16 @@ needed number of times. LaTeX aux files are git-ignored per version.
 
 ## Status / known issues
 
-This is a refactor-in-progress. Logic is preserved from the original scripts;
-semantic fixes are deferred to a later "conventions" pass:
+Refactor-in-progress. Status of the planned "conventions" pass:
 
-- `model.criteria` classification codes are ad-hoc and don't yet line up with the
-  paper's four classes (Persistent / Flood-limited / Shallow / Deep) or the label
-  list used in `analysis_1d`.
-- Sign/unit conventions are mixed (`k=-0.0022`, `DT=-380`; code in cm, paper in m).
+- **Signs — done.** The growth response now states the paper convention directly,
+  `g(h_s) = g_b - k*h_s` with `k > 0` on `D_T < h_s < g_b/k` (`response.growth_response`,
+  mirrored in the CUDA kernel). Default `k=+0.0022`. Verified behavior-preserving:
+  CPU and GPU outputs are bit-identical to the pre-change runs (`array_equal`, Δ=0).
+- `model.criteria` classification codes are still ad-hoc and don't yet line up with
+  the paper's four classes (Persistent / Flood-limited / Shallow / Deep) or the
+  label list used in `analysis_1d`.
+- **Units** still mixed (`DT=-380`, water levels in cm; paper states `A`/`D_T` in m,
+  `g_b` in cm/day) — needs a modeling decision, not just a rename.
 - `experiments/multigen.py` unpacks two values from `simulate_growth` which
   returns three — a pre-existing bug, preserved and marked in the file.

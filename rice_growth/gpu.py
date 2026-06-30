@@ -3,10 +3,10 @@
 Numba CUDA kernel mirroring ``BiomassGrowthModel.simulate_growth`` across many
 plant depths in parallel, useful for large sampling and multigenerational runs.
 
-The kernel carries its own ``@njit`` copy of ``linearresponse`` because the
-CPU closure form in ``rice_growth.response`` cannot be called from device code.
-This duplication is intentional for now (see refactor plan) and the numerical
-logic is preserved verbatim from the original ``models_deploy`` module.
+The kernel carries its own ``@njit`` copy of ``growth_response`` because the
+CPU function in ``rice_growth.response`` cannot be called from device code.
+This duplication is intentional for now (see refactor plan); both use the
+paper sign convention g(h_s) = g_b - k*h_s (k>0).
 """
 
 from numba import njit, cuda
@@ -16,9 +16,12 @@ from .model import BiomassGrowthModel
 
 
 @njit
-def linearresponse(x, a, b, h):
-    f = lambda x: a * x + b if x > h and a * x + b > 0 else 0
-    return f(x)
+def growth_response(h_s, g_b, k, DT):
+    """Device copy of the paper growth response: g_b - k*h_s on DT < h_s < g_b/k."""
+    g = g_b - k * h_s
+    if DT < h_s and g > 0.0:
+        return g
+    return 0.0
 
 
 @cuda.jit
@@ -45,7 +48,7 @@ def gpu_growth_kernel(
             plant_height = B
             height_sub = plant_height - water_levels[idx, t] + depth
 
-            rate = linearresponse(height_sub, k, gb, DT)
+            rate = growth_response(height_sub, gb, k, DT)
             B += B * dt * rate
 
             biomass_results[idx, t] = B

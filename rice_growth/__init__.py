@@ -9,10 +9,10 @@ Public API
 - ``BiomassGrowthModel`` : CPU reference model (single depth, full logic).
 - ``BiomassGrowthGPU``    : GPU/CUDA subclass for large samples / multigen runs.
 - ``generate_wave``       : floodplain water-level forcing D(t).
-- ``linearresponse`` / ``exp_drowning_response`` : growth response functions.
+- ``growth_response`` : paper growth response g(h_s) = g_b - k*h_s (k>0).
 """
 
-from .response import exp_drowning_response, linearresponse
+from .response import growth_response, exp_drowning_response, linearresponse
 from .flood import generate_wave
 from .model import BiomassGrowthModel
 from .dump import RunDump
@@ -27,6 +27,7 @@ except ImportError as _gpu_err:  # pragma: no cover
     _GPU_IMPORT_ERROR = _gpu_err
 
 __all__ = [
+    "growth_response",
     "exp_drowning_response",
     "linearresponse",
     "generate_wave",
