@@ -89,12 +89,36 @@ pip install -e ".[gpu]"    # numba, for the CUDA model
 pip install -e ".[data]"   # pandas/pymc/arviz, for scripts/
 ```
 
-On the MMC workstations the `fenics-ompi` conda env already has everything
-(numpy, matplotlib, numba, pandas, pymc, arviz):
+### MMC conda environments
+
+Which env to use depends on whether you need the GPU. **Verified 2026-08-12:**
+
+| Env | CPU model | CUDA kernel | Has pymc/arviz |
+|---|---|---|---|
+| `njit_env` | yes | **yes** | no |
+| `sa_env` | yes | **yes** | no |
+| `fenics-ompi` | yes | **no** — linker error | yes |
+| `pinn-gpu` | yes | no — device not visible | no |
 
 ```bash
-/home/yan/.conda/envs/fenics-ompi/bin/python -m rice_growth
+# GPU work (on node .114/.115) -- CUDA_HOME is required, see below
+P=/home/yan/.conda/envs/njit_env
+CUDA_HOME=$P PYTHONPATH=src $P/bin/python -m rice_growth
+
+# Data scripts (need pymc/arviz), CPU only
+/home/yan/.conda/envs/fenics-ompi/bin/python scripts/amplitude_random_walk.py
 ```
+
+Two env gotchas, both pre-existing and easy to lose hours to:
+
+- **`CUDA_HOME` must be set explicitly.** Numba finds `nvrtc` via the pip
+  `nvidia-*` wheels in site-packages and then refuses to infer `CUDA_HOME`,
+  so it cannot locate the env's own `libnvvm.so` and reports *no CUDA device*
+  even though `cuda.detect()` sees the card. Point it at the env root.
+- **`fenics-ompi` cannot compile CUDA kernels.** Its conda `libnvvm` emits
+  NVVM IR that its pip-installed `nvjitlink` is too old to link
+  (`nvJitLinkError: ERROR_INTERNAL`, *"may need newer version of nvJitLink"*).
+  The CPU model is unaffected. Use `njit_env` for anything touching the GPU.
 
 ---
 
@@ -142,6 +166,13 @@ distinct clone on each side.
 | Editing, CPU tests, git | workstation `.113` | git 2.51, no GPU |
 | GPU experiments, parity tests | workstation `.114` / `.115` | RTX 4070 Ti SUPER |
 | Long batch runs | PBS cluster (`qsub`) | never run compute on a login node |
+
+`/home` is shared NFS across `.113`/`.114`/`.115`, so this checkout is the same
+tree on all three — edit on `.113`, run on `.114` with no copying. The PBS
+cluster is a **separate filesystem** and needs its own clone.
+
+Reference: full CPU+GPU suite on `.114`, `njit_env` — *6 passed, 0 failed*,
+CPU/GPU worst relative deviation `2.79e-06`.
 
 ---
 
