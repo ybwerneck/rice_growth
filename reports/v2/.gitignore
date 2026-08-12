@@ -1,0 +1,10 @@
+# LaTeX build artifacts (keep the .tex/.bib/figures, drop the rest)
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz

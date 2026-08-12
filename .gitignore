@@ -1,0 +1,61 @@
+# Generated run dumps. Every experiment writes a timestamped tree here via
+# RunDump; all of it is reproducible from the recorded git commit + seed +
+# config.json, so none of it belongs in the repo. This is the single biggest
+# source of bulk in the old tree (~600MB of PNGs and GIFs) and the reason the
+# fresh repo starts clean.
+Results/
+
+# Legacy output directories from the pre-refactor scripts, which wrote
+# timestamped dirs straight into the repo root instead of through RunDump.
+# Listed so an old script run in this checkout cannot re-pollute it.
+output/
+outputs/
+output_*/
+frames/
+
+# Python build/import artifacts.
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Virtualenvs and editor state.
+.venv/
+venv/
+.idea/
+.vscode/
+
+# LaTeX aux files, per report version. The PDFs are build products too, but a
+# built PDF is the thing people actually want to hand over, so those are kept.
+reports/**/*.aux
+reports/**/*.bbl
+reports/**/*.bcf
+reports/**/*.blg
+reports/**/*.fdb_latexmk
+reports/**/*.fls
+reports/**/*.log
+reports/**/*.out
+reports/**/*.run.xml
+reports/**/*.synctex.gz
+reports/**/*.toc
+
+# Cluster/site-specific job scripts: hardcoded node names, conda env names and
+# absolute NFS paths. Each site (PBS cluster, workstation pool) keeps its own
+# local copy -- none of it is portable enough to share through git. The
+# portable templates in scripts/ are tracked; generated ones are not.
+scripts/job_*.local
+saida.out
+saida.err
+
+# Scratch. If it is worth keeping it is worth naming; anything here is not.
+scratch/
+*.tmp
+
+# The original report archive (18MB). It is the *source* of reports/v1/, which
+# is tracked in extracted form, so committing the zip too would put 18MB of
+# redundant binary into permanent history -- the kind of bulk that needs a
+# filter-repo to remove later. The file is kept on disk, just untracked; add it
+# deliberately (git add -f) if the archive itself ever needs to be shared.
+reports/rice_eco_3.zip
