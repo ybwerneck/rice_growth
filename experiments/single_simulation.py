@@ -22,20 +22,20 @@ from rice_growth.dump import RunDump
 # ------------------------------
 SEED = 0
 
-b0 = 0.1          # Initial biomass
+b0 = 0.001        # Initial biomass (m)
 dt = 0.01         # Time step
 T = 90            # Days per generation
 steps = int(T/dt)
 
 # Flood amplitude schedule
 n_gens = 100
-Fa_initial = 1000
+Fa_initial = 10          # flood amplitude (m)
 Fa_fixed_generations = 20
-Fa_increase_per_gen = 10
+Fa_increase_per_gen = 0.1   # per generation (m)
 ks = [Fa_initial]*Fa_fixed_generations + [Fa_initial + Fa_increase_per_gen*i for i in range(1, n_gens-Fa_fixed_generations+1)]
 
 # Waterbed parameters
-max_depth = 1700
+max_depth = 17           # waterbed depth (m)
 
 # Density cap
 density = 25000
@@ -90,7 +90,9 @@ for generation in range(n_gens):
     Fa_per_gen.append(Fa)
 
     # Generate water level time series
-    water_levels = generate_wave(Fa, 2900, 365, FPh=2400, steps=steps*(365//T))[:steps]
+    # 29 m mean level matches the Manaus gauge record; FPh is a phase
+    # offset in units of the year length, not a length, so it is unscaled.
+    water_levels = generate_wave(Fa, 29, 365, FPh=2400, steps=steps*(365//T))[:steps]
 
     # Depths for each plant
     depths = np.array([waterbed_profile(pos[0]) for pos, _ in current_plants], dtype=np.float32)

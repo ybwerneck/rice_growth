@@ -24,8 +24,8 @@ if __name__ == "__main__":
     dt = 0.001
     steps = int(T / dt)
     DAYS = 90
-    depths = [350, 900, 1200]
-    b0 = 0.002 * 0.5
+    depths = [3.5, 9.0, 12.0]          # plant altitude A (m)
+    b0 = 0.00002 * 0.5                 # initial height (m)
 
     exp = RunDump("demo_trajectories", config={
         "T": T, "dt": dt, "steps": steps, "DAYS": DAYS,
@@ -33,8 +33,8 @@ if __name__ == "__main__":
     })
 
     water_levels = generate_wave(
-            1 * 1000,
-            500,                # period
+            10.0,               # flood amplitude (m)
+            5.0,                # mean level (m)  [passed as nivel_medio]
             365,                # year length
             FPh=-40,
             steps=int(steps * (365 / DAYS)),

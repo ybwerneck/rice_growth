@@ -71,6 +71,31 @@ dh/dt = h · g(h_s),   h_s = h + A − D(t),   g(h_s) = g_b − k·h_s  clipped 
 The viability window is `DT < h_s < g_b/k`. Outside it the response is exactly
 zero, and every classification in `model.criteria` reads off that clipping.
 
+### Units: metres
+
+**Every length in this package is in metres** — `h`, `A`, `D(t)`, `h_s`, `DT` —
+matching the paper and the raw gauge record in `data/raw/` (whose values run
+14–29 m). Dimensionally:
+
+| Quantity | Unit | Behaviour under cm → m |
+|---|---|---|
+| `g_b` | 1/day (a *specific* rate, since `dh/dt = h·g`) | **unchanged** |
+| `k` | 1/(m·day) | **×100** |
+| `DT`, `h`, `A`, `D` | m | **÷100** |
+
+Defaults are `g_b = 0.22`, `k = 0.22`, `DT = −2.80 m`, which puts the growth cap
+`g_b/k` at exactly **1 m**. Water levels are clipped to `[4, 15] m`.
+
+The dynamics are exactly scale-invariant under this transformation, so a metre
+run reproduces the old centimetre run divided by 100 — verified to float64
+rounding (max deviation `7.8e-16`) in `tests/test_unit_convention.py`.
+
+> **One quantity does not convert for free.** `model.HS_RATE_EPS` is the
+> absolute rate threshold in `criteria` ("depth is not growing"). It is a rate
+> in length-units-per-step, so it was rescaled by hand from `1e-3` to `1e-5`.
+> Get it wrong and trajectories are silently *reclassified* rather than raising.
+> It is a named constant, not a literal, for exactly that reason.
+
 `BiomassGrowthGPU` runs the same dynamics across many depths in parallel (one
 CUDA thread per plant) and additionally returns a per-plant classification.
 
@@ -249,16 +274,24 @@ files are git-ignored per version.
 
 ## Known issues
 
-Carried over deliberately from the previous tree. This repo was assembled as a
-**behavior-preserving** restructure: layout, naming, packaging and testing
-changed; numerics did not. These remain open because each needs a modeling
-decision, not a rename.
+This repo was assembled as a behavior-preserving restructure — layout, naming,
+packaging and testing changed, numerics did not — with **one deliberate
+exception: the unit conversion to metres**, described above. That conversion is
+exact, so it does not change any result in physical terms.
 
-- **Mixed units — unresolved.** `DT` is in the hundreds (cm), water levels run
-  400–1500 cm, `g_b` is cm/day, while the paper states `A`/`D_T` in metres and
-  the raw gauge record in `data/raw/` is in **metres** (values 14–29). Nothing
-  converts between them. Any fix changes published numbers, so it needs an
-  explicit decision on the target convention.
+Two experiments were *already* on metre-like scales and were left numerically
+untouched: `trajectories.py` (the paper's analytical parameter sets,
+`g_b=1.0, k=0.5, A=1.0, DT=-4`) and `spatial_multigen.py` / `performance_benchmark.py`.
+
+> **Behaviour change worth knowing about.** Under the old centimetre clip
+> `[400, 1500]`, `spatial_multigen.py`'s forcing — `generate_wave(24+k, 23, 60)` —
+> was entirely below the floor, so its water level was a flat 400 for every run.
+> With the metre clip `[4, 15]` the same call produces a genuinely varying
+> forcing. That experiment's output changes, and the new behaviour is the
+> intended one; its previous results were degenerate.
+
+The following remain open because each needs a modeling decision, not a rename:
+
 - **`model.criteria` codes are ad-hoc.** They do not line up with the paper's
   four classes (Persistent / Flood-limited / Shallow / Deep) or with the label
   table in `stats.CLASS_LABELS`. Changing them changes every classification

@@ -145,9 +145,10 @@ def main():
     dev = cuda.get_current_device()
     print(f"gpu: device {dev.name.decode() if isinstance(dev.name, bytes) else dev.name}")
 
-    b0, adv, dt = 0.5, 300, 0.1
-    depths = np.linspace(700.0, 1100.0, 64)
-    wave = generate_wave(A_base=300.0, nivel_medio=900.0, steps=adv)
+    # Metres throughout (see rice_growth.model's unit-convention block).
+    b0, adv, dt = 0.005, 300, 0.1
+    depths = np.linspace(7.0, 11.0, 64)
+    wave = generate_wave(A_base=3.0, nivel_medio=9.0, steps=adv)
     water_levels = np.tile(wave, (len(depths), 1))
 
     gpu_model = BiomassGrowthGPU(dt=dt)
@@ -170,7 +171,9 @@ def main():
         assert np.allclose(cpu_b, biomass[i], rtol=1e-4, atol=1e-4 * scale), (
             f"CPU/GPU biomass mismatch at depth index {i} (depth={depth:g})"
         )
-        assert np.allclose(cpu_hs, submerged[i], rtol=1e-4, atol=1e-2), (
+        # atol is absolute, so it tracks the length unit: 1e-4 m here, where the
+        # centimetre-era equivalent was 1e-2.
+        assert np.allclose(cpu_hs, submerged[i], rtol=1e-4, atol=1e-4), (
             f"CPU/GPU submerged-height mismatch at depth index {i} (depth={depth:g})"
         )
 

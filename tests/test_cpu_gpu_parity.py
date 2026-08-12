@@ -37,12 +37,13 @@ requires_cuda = pytest.mark.skipif(
     not _cuda_available(), reason="no CUDA device (expected on node .113)"
 )
 
-B0, ADV, DT = 0.5, 300, 0.1
+# Metres throughout (see rice_growth.model's unit-convention block).
+B0, ADV, DT = 0.005, 300, 0.1
 
 
 def _setup(n_depths=32):
-    depths = np.linspace(700.0, 1100.0, n_depths)
-    wave = generate_wave(A_base=300.0, nivel_medio=900.0, steps=ADV)
+    depths = np.linspace(7.0, 11.0, n_depths)
+    wave = generate_wave(A_base=3.0, nivel_medio=9.0, steps=ADV)
     return depths, np.tile(wave, (n_depths, 1))
 
 
@@ -72,7 +73,7 @@ def test_submerged_height_matches_cpu_reference():
     cpu = BiomassGrowthModel(dt=DT)
     for i, depth in enumerate(depths):
         _, expected, _ = cpu.simulate_growth(B0, float(depth), water_levels[i], ADV)
-        assert np.allclose(expected, submerged[i], rtol=1e-4, atol=1e-2), (
+        assert np.allclose(expected, submerged[i], rtol=1e-4, atol=1e-4), (
             f"submerged height diverged at depth {depth:g}"
         )
 
@@ -87,8 +88,8 @@ def test_device_response_matches_cpu_response():
     from rice_growth.gpu import growth_response as device_response
     from rice_growth.response import growth_response as cpu_response
 
-    g_b, k, DT_ = 0.22, 0.0022, -280.0
-    for h_s in np.linspace(-400.0, 200.0, 501):
+    g_b, k, DT_ = 0.22, 0.22, -2.80
+    for h_s in np.linspace(-4.0, 2.0, 501):
         assert device_response(float(h_s), g_b, k, DT_) == cpu_response(float(h_s), g_b, k, DT_), (
             f"device/CPU response disagree at h_s={h_s:g}"
         )

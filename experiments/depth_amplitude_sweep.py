@@ -28,7 +28,7 @@ from rice_growth.dump import RunDump
 
 SEED = 0
 
-b0 = 0.005                     # Initial biomass
+b0 = 0.00005                   # Initial biomass (m)
 dt = 0.01                    # Time step
 T = DAYS = 90
 steps = int(T / dt)
@@ -38,11 +38,14 @@ stabilize_time = 200
 stabilize_steps = int(stabilize_time / dt)
 
 # Parameter grids
-depth_values = np.linspace(0, 2000, 50)      # Plant depth (cm)
-maxa_values = np.linspace(1000, 1800, 50)    # Flood amplitude (cm)
+depth_values = np.linspace(0, 20, 50)        # Plant depth (m)
+maxa_values = np.linspace(10, 18, 50)        # Flood amplitude (m)
 
 # Wave parameters
-wave_params = {"period": 500, "year_length": 365, "FPh": -40}
+# NOTE "period" is passed positionally as generate_wave's nivel_medio (mean
+# level, m) -- the key name is historical and misleading. FPh is a phase
+# offset in units of year_length, NOT a length, so it does not rescale.
+wave_params = {"period": 5, "year_length": 365, "FPh": -40}
 
 total_steps = steps + stabilize_steps
 
@@ -53,8 +56,8 @@ config = {
     "b0": b0, "dt": dt, "T_days": T, "DAYS": DAYS, "steps": steps,
     "stabilize_time": stabilize_time, "stabilize_steps": stabilize_steps,
     "total_steps": total_steps,
-    "depth_values": {"start": 0, "stop": 2000, "num": len(depth_values)},
-    "maxa_values": {"start": 1000, "stop": 1800, "num": len(maxa_values)},
+    "depth_values": {"start": 0, "stop": 20, "num": len(depth_values)},
+    "maxa_values": {"start": 10, "stop": 18, "num": len(maxa_values)},
     "wave_params": wave_params,
     "model": "BiomassGrowthGPU",
 }
@@ -103,7 +106,7 @@ run = exp.child("model_run", config={
     "water_levels_flat_shape": list(water_levels_flat.shape),
 })
 
-gpu_model = BiomassGrowthGPU(dt=dt,DT=-280)
+gpu_model = BiomassGrowthGPU(dt=dt, DT=-2.80)
 biomass_results, depth_results, clasf = gpu_model.simulate_growth(
     b0, depths_flat, water_levels_flat, steps
 )
@@ -146,7 +149,7 @@ fig, ax = plt.subplots(figsize=(8, 6))
 ax.fill_between(np.arange(steps) * dt, min_wl, max_wl, alpha=0.2, label='Water Level Range')
 ax.plot(np.arange(steps) * dt, mean_wl, linestyle='--', label='Mean Water Level')
 ax.set_xlabel('Time (days)')
-ax.set_ylabel('Water Level (cm)')
+ax.set_ylabel('Water Level (m)')
 ax.set_title('Water Levels with Min-Max Range')
 ax.legend()
 exp.save_fig(fig, 'water_levels_shaded')
@@ -163,8 +166,8 @@ im = ax.imshow(
     cmap='viridis',
 )
 fig.colorbar(im, ax=ax, label='Final Biomass')
-ax.set_xlabel('Flood Amplitude (cm)')
-ax.set_ylabel('Plant Depth (cm)')
+ax.set_xlabel('Flood Amplitude (m)')
+ax.set_ylabel('Plant Depth (m)')
 ax.set_title('Heatmap of Final Biomass')
 exp.save_fig(fig, 'biomass_heatmap')
 
@@ -188,8 +191,8 @@ im = ax.imshow(
 cbar = fig.colorbar(im, ax=ax, ticks=class_values)
 cbar.set_label('Classification Category')
 cbar.ax.set_yticklabels(classes)
-ax.set_xlabel('Flood Amplitude (cm)')
-ax.set_ylabel('Plant Depth (cm)')
+ax.set_xlabel('Flood Amplitude (m)')
+ax.set_ylabel('Plant Depth (m)')
 ax.set_title('Heatmap of Classification Categories')
 exp.save_fig(fig, 'classification_heatmap')
 
@@ -205,8 +208,8 @@ im = ax.imshow(
     cmap='viridis',
 )
 fig.colorbar(im, ax=ax, label='Final Submerged Height')
-ax.set_xlabel('Flood Amplitude (cm)')
-ax.set_ylabel('Plant Depth (cm)')
+ax.set_xlabel('Flood Amplitude (m)')
+ax.set_ylabel('Plant Depth (m)')
 ax.set_title('Heatmap of Final Height Submerged')
 exp.save_fig(fig, 'final_height_heatmap')
 

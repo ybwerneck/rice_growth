@@ -54,7 +54,7 @@ def build_pulses(n_gens, default, pulses):
 
 grid_size = 25
 
-b0 = 0.002
+b0 = 0.00002    # initial height (m)
 dt = 0.01
 T = 90
 steps = int(T / dt)
@@ -100,15 +100,15 @@ max_per_cell = 1
 total_cells = int(density / max_per_cell)
 cells_per_axis = int(np.ceil(np.sqrt(total_cells)))
 
-pulses = [(20, 25, 1400) for i in range(1,2)]
+pulses = [(20, 25, 14) for i in range(1,2)]   # amplitude (m)
 n_gens = 40
 
-ks = [00+5500*(n//3)/n_gens for n in range(n_gens)]
+ks = [0 + 55*(n//3)/n_gens for n in range(n_gens)]   # flood amplitude (m)
 
 plt.figure(figsize=(8, 4))
-plt.plot(np.arange(n_gens), [k/1000 for k in ks], linewidth=2)
+plt.plot(np.arange(n_gens), ks, linewidth=2)
 plt.xlabel("Generation")
-plt.ylabel("$C_f$" )
+plt.ylabel("$C_f$ (m)")
 plt.title("Environmental Forcing (Pulse Schedule)")
 plt.grid(True, linestyle="--", linewidth=0.5)
 plt.tight_layout()
@@ -130,12 +130,12 @@ y_coords = np.linspace(0, 1, grid_size)
 X, Y = np.meshgrid(x_coords, y_coords)
 
 lake_center = (0.5, 0.5)
-max_depth = 1000.0
+max_depth = 10.0    # basin depth (m)
 sigma = 0.5
 
 def depth_f(x, y):
     r2 = (x - lake_center[0])**2 + (y - lake_center[1])**2
-    return 1000 - max_depth * np.exp(-r2 / (2 * sigma**2))
+    return 10 - max_depth * np.exp(-r2 / (2 * sigma**2))
 
 depth_grid = depth_f(X, Y)
 
@@ -175,7 +175,7 @@ def run_simulation(run_id, seed=None):
         # Water dynamics
         # ----------------------------------------------------
         water_levels = generate_wave(
-            k, 500, 365,
+            k, 5, 365,
             FPh=-40,
             steps=int(steps * (365 / T)),
             effe_steps=steps

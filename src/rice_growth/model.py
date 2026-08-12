@@ -26,6 +26,31 @@ import numpy as np
 
 from .response import growth_response
 
+# ----------------------------------------------------------------------------
+# Unit convention: METRES.
+#
+# Every length in this package -- plant height h, altitude A, water level D(t),
+# submerged height h_s, and the drowning threshold DT -- is in metres, matching
+# the paper and the raw gauge record in data/raw/.
+#
+# The growth response g is a *specific* rate (1/day), because dh/dt = h*g. So:
+#   g_b  [1/day]        unchanged by the choice of length unit
+#   k    [1/(m*day)]    scales WITH the length unit  (cm -> m multiplies by 100)
+#   DT   [m]            scales with the length unit  (cm -> m divides by 100)
+#
+# The dynamics are exactly scale-invariant under this transformation, so a
+# metre run reproduces a centimetre run divided by 100 -- with one exception,
+# HS_RATE_EPS below. tests/test_unit_convention.py pins that invariance.
+# ----------------------------------------------------------------------------
+
+# Absolute threshold on the growth rate of submerged height, used by
+# ``criteria`` to decide "depth is not growing". This is a *rate in metres per
+# step*, so unlike g_b it does NOT survive a change of length unit unchanged.
+# It was 1e-3 when the model worked in centimetres; 1e-5 m is the same physical
+# threshold. Getting this wrong silently reclassifies trajectories rather than
+# raising, which is why it is a named constant instead of a literal.
+HS_RATE_EPS = 1e-5
+
 
 class BiomassGrowthModel:
     """Single-depth biomass growth with trajectory classification.
@@ -38,17 +63,20 @@ class BiomassGrowthModel:
         Growth response ``g(h_s)``. ``0`` selects the paper response built from
         ``gb``/``k``/``DT``; pass a callable to override it entirely.
     k : float
-        Decay coefficient (>0): drowning sensitivity.
+        Decay coefficient (>0): drowning sensitivity, in 1/(m*day).
     gb : float
-        Basal growth coefficient g_b (cm/day).
+        Basal growth coefficient g_b, a specific rate in 1/day.
     DT : float
-        Drowning threshold D_T.
+        Drowning threshold D_T, in metres.
     """
 
-    def __init__(self, dt=0.1, f=0, k=0.0022, gb=0.22, DT=-280):
+    def __init__(self, dt=0.1, f=0, k=0.22, gb=0.22, DT=-2.80):
         # MULTIGEN PARAMETERS -- consumed by the multi-generation experiments,
         # not by simulate_growth itself.
-        self.biomass_threshold = 0.3
+        # biomass_threshold is a height (metres); sigma_dispersion is a spread
+        # in the normalised [0,1] spatial grid and is NOT a length in metres,
+        # so it does not rescale with the unit convention.
+        self.biomass_threshold = 0.003
         self.sigma_dispersion = 0.1
         self.offspring_count = 3
 
@@ -152,7 +180,7 @@ class BiomassGrowthModel:
             return 0
 
         # Case 2: depth not growing (saturation regime)
-        if hs_maxrate <= 1e-3:
+        if hs_maxrate <= HS_RATE_EPS:
             return 1
 
         # ---- explicit unknown ----
@@ -170,30 +198,34 @@ def main():
     m = BiomassGrowthModel(dt=0.1)
     steps = 400
 
+    # All lengths below are METRES (see the unit-convention block above).
+    B0, ALT, DEEP = 0.005, 9.0, 15.0
+
     # 1. A plant well inside the viability window grows monotonically.
     #    Constant forcing keeps h_s in-window so the response never clips.
-    wl = np.full(steps, 900.0)
-    b, hs, rates = m.simulate_growth(0.5, 900.0, wl, steps)
+    wl = np.full(steps, ALT)
+    b, hs, rates = m.simulate_growth(B0, ALT, wl, steps)
     assert len(b) == len(hs) == len(rates) == steps, "outputs must have one entry per step"
     assert all(b[i] < b[i + 1] for i in range(len(b) - 1)), "in-window growth must be monotonic"
     assert all(r > 0.0 for r in rates), "response must stay positive inside the window"
 
     # 2. A plant far below the drowning threshold cannot grow at all: the
     #    response clips to 0, so B stays exactly at b0.
-    wl_deep = np.full(steps, 1500.0)
-    b_deep, hs_deep, rates_deep = m.simulate_growth(0.5, 900.0, wl_deep, steps)
+    wl_deep = np.full(steps, DEEP)
+    b_deep, hs_deep, rates_deep = m.simulate_growth(B0, ALT, wl_deep, steps)
     assert all(r == 0.0 for r in rates_deep), "drowned plant must have zero response"
-    assert all(x == 0.5 for x in b_deep), "drowned plant must not change height"
+    assert all(x == B0 for x in b_deep), "drowned plant must not change height"
 
     # 3. Growth saturates at the cap: h_s cannot exceed g_b/k while growing.
+    #    With the metre defaults g_b = k = 0.22, so the cap is exactly 1 m.
     cap = m.gb / m.k
-    assert max(hs) <= cap + 1e-6, f"submerged height must not exceed the cap {cap:g}"
+    assert np.isclose(cap, 1.0), f"metre defaults must put the growth cap at 1 m, got {cap:g}"
+    assert max(hs) <= cap + 1e-9, f"submerged height must not exceed the cap {cap:g}"
 
     # 4. h_s is exactly h + A - D(t) at every step, by construction.
-    expected_hs = [b[t] - wl[t] + 900.0 for t in range(steps)]
-    # simulate_growth records h_s using the height *before* the update, so
-    # compare against the shifted series.
-    shifted = [0.5 - wl[0] + 900.0] + [b[t] - wl[t + 1] + 900.0 for t in range(steps - 1)]
+    #    simulate_growth records h_s using the height *before* the update, so
+    #    compare against the shifted series.
+    shifted = [B0 - wl[0] + ALT] + [b[t] - wl[t + 1] + ALT for t in range(steps - 1)]
     assert np.allclose(hs, shifted), "h_s must equal h + A - D(t) using the pre-update height"
 
     # 5. Classification: exercise the guard rails and the reachable codes.
@@ -207,11 +239,11 @@ def main():
     assert code in (0, 1, 99), f"grower must classify as 0/1/99, got {code}"
 
     # 6. The forcing module integrates cleanly with the model.
-    wave = generate_wave(A_base=300.0, nivel_medio=900.0, steps=steps)
-    b_w, hs_w, _ = m.simulate_growth(0.5, 900.0, wave, steps)
+    wave = generate_wave(A_base=3.0, nivel_medio=9.0, steps=steps)
+    b_w, hs_w, _ = m.simulate_growth(B0, ALT, wave, steps)
     assert np.all(np.isfinite(b_w)), "integration under ramped forcing must stay finite"
 
-    print(f"model: OK  (grew {b[0]:.3f} -> {b[-1]:.3f} cm over {steps} steps, cap {cap:g}, "
+    print(f"model: OK  (grew {b[0]:.5f} -> {b[-1]:.5f} m over {steps} steps, cap {cap:g} m, "
           f"drowned case classified {m.criteria(np.array(b_deep), np.array(hs_deep), wl_deep)})")
 
 

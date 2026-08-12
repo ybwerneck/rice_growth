@@ -58,16 +58,18 @@ def linearresponse(a, b, h):
 
 def main():
     """Self-test: viability window, clipping, and the g_b/k crossing."""
-    g_b, k, DT = 0.22, 0.0022, -280.0
-    cap = g_b / k  # h_s* = 100.0 for these defaults
+    # Metre convention (see rice_growth.model): k is in 1/(m*day), DT in m.
+    g_b, k, DT = 0.22, 0.22, -2.80
+    cap = g_b / k  # h_s* = 1.0 m for these defaults
 
     # Inside the window the response is exactly the affine form.
-    for h_s in (-279.0, -100.0, 0.0, 50.0, 99.0):
+    for h_s in (-2.79, -1.0, 0.0, 0.5, 0.99):
         expected = g_b - k * h_s
         got = growth_response(h_s, g_b, k, DT)
         assert np.isclose(got, expected), f"inside window h_s={h_s}: {got} != {expected}"
 
     # At and above the cap g_b/k the response is clipped to zero.
+    assert np.isclose(cap, 1.0), f"metre defaults must put the cap at 1 m, got {cap:g}"
     assert growth_response(cap, g_b, k, DT) == 0.0, "response must clip at h_s = g_b/k"
     assert growth_response(cap + 1.0, g_b, k, DT) == 0.0, "response must stay clipped above cap"
 
@@ -76,7 +78,7 @@ def main():
     assert growth_response(DT - 1.0, g_b, k, DT) == 0.0, "response must be 0 below DT"
 
     # The response is monotonically decreasing across the window.
-    xs = np.linspace(DT + 1.0, cap - 1.0, 200)
+    xs = np.linspace(DT + 0.01, cap - 0.01, 200)
     ys = [growth_response(x, g_b, k, DT) for x in xs]
     assert all(ys[i] >= ys[i + 1] for i in range(len(ys) - 1)), "response must be non-increasing"
     assert all(y > 0.0 for y in ys), "response must be strictly positive strictly inside the window"
@@ -94,7 +96,7 @@ def main():
     f = linearresponse(-1.0, 10.0, 0.0)
     assert f(-1.0) == 0.0 and np.isclose(f(5.0), 5.0), "linearresponse clipping"
 
-    print(f"response: OK  (window {DT} < h_s < {cap:g}, {len(xs)} interior samples)")
+    print(f"response: OK  (window {DT} m < h_s < {cap:g} m, {len(xs)} interior samples)")
 
 
 if __name__ == "__main__":
